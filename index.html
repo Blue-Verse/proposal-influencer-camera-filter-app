@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; /* 12pt minimum base */ }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem; /* 16px = 12pt */
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+
+    /* ─── doc-content typography ─── */
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+
+    /* ─── 12pt (16px) minimum font size ─── */
+    .text-xs { font-size: 1rem !important; }
+
+    /* ─── Timeline ─── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+
+    /* ─── Page sections ─── */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* ─── Mobile sidebar toggle ─── */
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <!-- ─── Header ─── -->
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <!-- ─── Sidebar ─── -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <!-- ─── Main Content ─── -->
+      <main class="min-w-0">
+
+        <!-- PAGE: Home -->
+        <div id="page-home" class="page-section active space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">화질 저하 없는 빠르고 안정적인 이미지 렌더링과 빈틈없는 정기 구독 결제 시스템을 핵심으로, 인플루언서가 개발자 없이도 새로운 필터를 직접 배포할 수 있는 구독형 카메라 필터 앱과 관리자 백오피스를 구축합니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">25,500,000원 (VAT 별도)</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">90일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">iOS · Android · 백오피스</span>
+              <a href="https://www.wishket.com/project/156131/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">프로젝트 분석, 핵심 요구사항 정리, 제안 포인트</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">항목별 비용 산출 근거 및 상세 견적</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능별 개발 공수(man-day) 산출 내역</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능 요구사항 정의서, 사용자 스토리, 기술 제약</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">단계별 마일스톤 및 산출물 일정표</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">유사 프로젝트 수행 경험 및 기술 스택</p>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13+</p>
+              <p class="mt-1 text-xs text-slate-500">수행 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">4+</p>
+              <p class="mt-1 text-xs text-slate-500">Flutter 앱 출시</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">6</p>
+              <p class="mt-1 text-xs text-slate-500">멀티플랫폼 지원 경험</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">84</p>
+              <p class="mt-1 text-xs text-slate-500">산정 공수 (M/D)</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- PAGE: 프로젝트 소개 -->
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>화질 저하 없는 빠르고 안정적인 이미지 렌더링과 빈틈없는 정기 구독 결제 시스템을 핵심으로, 인플루언서가 개발자 없이도 새로운 필터를 직접 배포할 수 있는 구독형 카메라 필터 앱과 관리자 백오피스를 구축합니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/156131/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발</a></td></tr>
+                <tr><td>카테고리</td><td>모바일 앱(iOS/Android) · 이미지 프로세싱 엔진 · 인앱 구독 결제 · 관리자 백오피스</td></tr>
+                <tr><td>제안 금액</td><td>25,500,000원 (VAT 별도)</td></tr>
+                <tr><td>제안 기간</td><td>90일</td></tr>
+                <tr><td>핵심 기술</td><td>Flutter + 네이티브 채널, GPUImage/CoreImage 기반 커스텀 셰이더, LUT 매핑, StoreKit/Google Play Billing, 영수증 검증 백엔드(Node.js), 관리자 웹</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li><strong>구독 결제 &amp; 페이월</strong> — 비구독자 접근 차단 페이월, iOS App Store/Google Play 정기 구독, 애플/구글 서버 웹훅 연동 실시간 구독 상태(갱신·만료·환불) 검증 백엔드, 기기 변경 시 구독 복원</li>
+                <li><strong>이미지 프로세싱 엔진</strong> — 색감(RGB 곡선·HSL·온도·색조·밝기) 일괄 적용 LUT 매핑, 공간 왜곡 효과(프리즘/색수차·빛번짐/Bloom·그레인) 커스텀 셰이더 파이프라인, 효과 강도 스크롤 조절 UI</li>
+                <li><strong>카메라 &amp; 갤러리</strong> — 네이티브 카메라 API(비율·플래시), 고해상도 화질 저하 없는 렌더링·저장, 원본 메타데이터(EXIF·위치정보) 보존, 적용 전/후 비교 토글</li>
+                <li><strong>관리자 백오피스</strong> — 신규 필터(LUT 이미지 + 효과 수치 JSON) 등록·배포, 구독자/활성 유저 통계 대시보드, 유저 관리 및 공지사항</li>
+                <li><strong>비기능 요구사항</strong> — 4K 이상 고해상도 다중 필터 적용 시 메모리 누수 방지·렌더링 최적화, 유료 필터 파일 무단 추출 방지 및 구독 결제 우회 차단</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <p><strong>① 엔진 전략 — OPTION B(검증된 오픈소스 커스텀)를 권장하되 확장성 확보</strong></p>
+              <p>예산과 일정(1순위 산출물 완성도, 2순위 금액)을 동시에 충족하기 위해, iOS는 CoreImage/Metal, Android는 GPUImage 기반의 검증된 파이프라인을 커스텀하여 LUT 매핑·커스텀 셰이더(프리즘/색수차, Bloom, 그레인)를 구현합니다. 자체 엔진(OPTION A) 대비 안정성과 출시 리스크를 낮추면서도, 셰이더는 직접 작성하여 인플루언서 고유의 색감 레시피를 정밀하게 재현합니다. 미팅 시 두 옵션의 견적·일정 비교안을 함께 제시드립니다.</p>
+              <p><strong>② 화질 저하 없는 렌더링 — 네이티브 채널 분리</strong></p>
+              <p>UI는 Flutter 단일 코드베이스로 iOS/Android를 동시 커버하되, 이미지 처리는 플랫폼 네이티브 채널로 분리하여 GPU 가속 렌더링과 4K 원본 화질을 보존합니다. EXIF·위치정보 메타데이터는 처리 파이프라인에서 보존·재기록합니다.</p>
+              <p><strong>③ 빈틈없는 구독 검증 — 서버사이드 영수증 검증</strong></p>
+              <p>클라이언트 단독 검증의 우회 리스크를 차단하기 위해, 애플 App Store Server Notifications V2와 구글 Real-time Developer Notifications(RTDN) 웹훅을 백엔드에서 수신·검증하여 구독 상태를 단일 진실 공급원(SSOT)으로 관리합니다. 페이월은 서버 검증 결과를 기준으로 게이팅합니다.</p>
+              <p><strong>④ 인플루언서 셀프서비스 백오피스</strong></p>
+              <p>개발자 개입 없이 신규 필터(LUT 파일 + 효과 수치 JSON)를 업로드하면 즉시 구독자에게 배포되는 콘텐츠 파이프라인을 구축합니다. 유료 필터 파일은 서명된 URL·암호화 저장으로 무단 추출을 차단합니다.</p>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Flutter</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Swift / Metal · CoreImage</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Kotlin / GPUImage · OpenGL ES</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">LUT · 커스텀 셰이더(GLSL)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">StoreKit 2 · Google Play Billing</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Node.js (NestJS)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PostgreSQL</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Next.js (관리자 웹)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS · S3</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion / Google Docs</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 견적서 -->
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적서는 프로젝트 요구사항 분석을 기반으로 산출되었습니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td>인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발</td></tr>
+                <tr><td>제안 금액</td><td><strong>25,500,000원 (VAT 별도)</strong></td></tr>
+                <tr><td>제안 기간</td><td>90일</td></tr>
+                <tr><td>견적 유효기간</td><td>제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>금액</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획/설계</td><td>요구사항 정의, 정보구조, 필터 효과 명세, 화면설계</td><td>1식</td><td>2,500,000원</td></tr>
+                  <tr><td>디자인</td><td>앱(iOS/Android) UI/UX + 관리자 웹 디자인</td><td>1식</td><td>3,500,000원</td></tr>
+                  <tr><td>이미지 엔진</td><td>LUT 매핑, 커스텀 셰이더(프리즘/색수차·Bloom·그레인), 강도 조절</td><td>1식</td><td>5,500,000원</td></tr>
+                  <tr><td>클라이언트 앱</td><td>카메라/갤러리, 고해상도 렌더링·저장, 메타데이터 보존, 페이월, 전/후 토글</td><td>1식</td><td>5,000,000원</td></tr>
+                  <tr><td>백엔드</td><td>정기 구독 결제 연동, 애플/구글 웹훅 영수증 검증, 구독 복원</td><td>1식</td><td>4,000,000원</td></tr>
+                  <tr><td>관리자 백오피스</td><td>필터 등록·배포, 통계 대시보드, 유저 관리, 공지사항</td><td>1식</td><td>3,000,000원</td></tr>
+                  <tr><td>QA/배포</td><td>통합 테스트, 성능·메모리 최적화 검증, 스토어 심사·등록</td><td>1식</td><td>2,000,000원</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="3">합계 (VAT 별도)</th><th>25,500,000원</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <p>전체 과업 범위(이미지 프로세싱 엔진, 인앱 구독 결제·영수증 검증 백엔드, 카메라/갤러리, 관리자 백오피스)를 기능 단위로 분해하여 84 M/D를 산정하고, 유사 프로젝트(모바일 앱·수익화·멀티플랫폼·백엔드) 수행 경험에 기반한 효율적 개발을 반영하여 책정하였습니다. 클라이언트 우선순위(①산출물 완성도 ②금액)를 고려하여 합리적 수준의 금액으로 제안합니다.</p>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>소스 코드 전체 이관 (앱 · 이미지 엔진 · 백엔드 · 관리자 웹)</li>
+                <li>개발 문서 (API 명세서, DB 스키마, 관리자 사용 매뉴얼, 배포 가이드)</li>
+                <li>1개월 무상 하자 보수</li>
+                <li>iOS App Store / Google Play 스토어 심사·등록 지원 (1회)</li>
+              </ul>
+
+              <h2>불포함 사항</h2>
+              <ul>
+                <li>서버 호스팅 비용 (AWS 등) 및 Apple/Google 개발자 계정 등록 비용</li>
+                <li>도메인 구매 비용</li>
+                <li>필터 콘텐츠(LUT 원본·효과 수치) 제작 — 클라이언트 제공</li>
+                <li>하자 보수 기간 이후 유지보수 (월 단위 별도 협의)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 공수계산서 -->
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>기능별 개발 공수(Man-Day)를 산출하여 일정과 비용의 근거를 제시합니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>공수 (M/D)</th><th>비율</th></tr>
+                <tr><td>기획/설계</td><td>8 M/D</td><td>9.5%</td></tr>
+                <tr><td>디자인 (앱 + 관리자 웹)</td><td>12 M/D</td><td>14.3%</td></tr>
+                <tr><td>이미지 프로세싱 엔진</td><td>18 M/D</td><td>21.4%</td></tr>
+                <tr><td>클라이언트 앱 (카메라/갤러리/페이월)</td><td>16 M/D</td><td>19.0%</td></tr>
+                <tr><td>백엔드 (구독 결제·영수증 검증)</td><td>12 M/D</td><td>14.3%</td></tr>
+                <tr><td>관리자 백오피스</td><td>10 M/D</td><td>11.9%</td></tr>
+                <tr><td>QA/배포/스토어 심사</td><td>8 M/D</td><td>9.5%</td></tr>
+                <tr><th>합계</th><th>84 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수</h2>
+              <table>
+                <thead>
+                  <tr><th>기능</th><th>세부 작업</th><th>담당</th><th>공수 (M/D)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="2">기획/설계</td><td>요구사항 정의, 정보구조, 필터 효과 수치 명세</td><td>기획</td><td>5</td></tr>
+                  <tr><td>화면 설계, DB/API 설계</td><td>기획</td><td>3</td></tr>
+                  <tr><td rowspan="2">디자인</td><td>앱 UI/UX 디자인 (페이월·편집·카메라·갤러리)</td><td>디자인</td><td>8</td></tr>
+                  <tr><td>관리자 웹 디자인</td><td>디자인</td><td>4</td></tr>
+                  <tr><td rowspan="3">이미지 엔진</td><td>LUT 매핑 로직 (RGB 곡선·HSL·온도·색조·밝기)</td><td>네이티브</td><td>6</td></tr>
+                  <tr><td>커스텀 셰이더 파이프라인 (프리즘/색수차·Bloom·그레인)</td><td>네이티브</td><td>9</td></tr>
+                  <tr><td>효과 강도 스크롤 조절 UI 연동</td><td>FE/네이티브</td><td>3</td></tr>
+                  <tr><td rowspan="3">클라이언트 앱</td><td>네이티브 카메라 API (비율·플래시), 갤러리 불러오기</td><td>FE/네이티브</td><td>6</td></tr>
+                  <tr><td>고해상도 렌더링·저장, EXIF·위치정보 보존, 전/후 토글</td><td>FE/네이티브</td><td>6</td></tr>
+                  <tr><td>페이월 화면 및 구독 게이팅 연동</td><td>FE</td><td>4</td></tr>
+                  <tr><td rowspan="3">백엔드</td><td>iOS/Google 정기 구독 결제 연동 (StoreKit·Play Billing)</td><td>BE</td><td>4</td></tr>
+                  <tr><td>애플/구글 웹훅 영수증 검증, 구독 상태 SSOT</td><td>BE</td><td>5</td></tr>
+                  <tr><td>기기 변경 구독 복원, 인증/계정</td><td>BE</td><td>3</td></tr>
+                  <tr><td rowspan="3">관리자 백오피스</td><td>필터(LUT + 효과 JSON) 등록·배포</td><td>FE/BE</td><td>5</td></tr>
+                  <tr><td>구독자/활성 유저 통계 대시보드</td><td>FE/BE</td><td>3</td></tr>
+                  <tr><td>유저 관리 및 공지사항 등록</td><td>FE/BE</td><td>2</td></tr>
+                  <tr><td rowspan="2">QA/배포</td><td>통합 테스트, 4K 메모리·렌더링 성능 검증, 보안(파일 추출·결제 우회) 점검</td><td>QA</td><td>5</td></tr>
+                  <tr><td>스토어 심사·등록 (App Store / Google Play)</td><td>배포</td><td>3</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준</li>
+                <li>버퍼 10~15% 포함</li>
+                <li>유사 프로젝트(모바일 앱·네이티브 렌더링·수익화·백엔드) 수행 경험 기반 효율적 개발</li>
+                <li>90일 기간 내 완수를 위해 디자인↔개발 병렬 진행 가능한 인력 구성으로 투입</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: PRD -->
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>프로젝트 요구사항을 정의하고 기능 범위를 명확히 합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>50만 팔로워 인플루언서가 SNS 업로드 시마다 받는 필터·보정법 문의를 직접 서비스화하여 수익을 창출하는 것이 목표입니다. 앱 진입 시 정기 구독 결제를 완료한 유저만 사용할 수 있도록 페이월을 구성하고, 인플루언서가 개발자 없이도 관리자 페이지에서 새로운 필터를 지속적으로 업로드하여 구독자에게 제공할 수 있는 환경을 구축합니다. 핵심은 화질 저하 없는 빠르고 안정적인 렌더링과 빈틈없는 정기 구독 결제 시스템입니다.</p>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>구독자 (팬)</td><td>정기 구독 결제 후 앱 이용</td><td>구독 결제, 필터 촬영·보정, 고화질 저장, 전/후 비교</td></tr>
+                  <tr><td>인플루언서 (운영자)</td><td>관리자 페이지로 필터 배포·운영</td><td>필터 등록·배포, 통계 확인, 공지 등록</td></tr>
+                  <tr><td>시스템 관리자</td><td>전체 운영·유저 관리</td><td>유저 관리, 구독 현황, 권한 관리</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+              <h3>3.1 구독 결제 &amp; 페이월</h3>
+              <ul>
+                <li><strong>[필수]</strong> 앱 최초 실행·로그인 시 비구독자 접근 차단 페이월</li>
+                <li><strong>[필수]</strong> iOS App Store / Google Play 정기 구독 결제 연동</li>
+                <li><strong>[필수]</strong> 애플/구글 서버 웹훅 연동 구독 상태(갱신·만료·환불) 실시간 검증 백엔드</li>
+                <li><strong>[필수]</strong> 기기 변경 시 구독 내역 복원</li>
+              </ul>
+              <h3>3.2 이미지 프로세싱 엔진</h3>
+              <ul>
+                <li><strong>[필수]</strong> 색감(RGB 곡선·HSL·온도·색조·밝기) 일괄 적용 LUT 매핑</li>
+                <li><strong>[필수]</strong> 공간 왜곡 효과(프리즘/색수차·빛번짐/Bloom·그레인) 커스텀 셰이더 파이프라인</li>
+                <li><strong>[필수]</strong> 효과 색감·강도 스크롤 조절 UI 연동</li>
+                <li><strong>[제외]</strong> 유저 커스텀 레시피 저장 기능</li>
+              </ul>
+              <h3>3.3 카메라 &amp; 갤러리</h3>
+              <ul>
+                <li><strong>[필수]</strong> 네이티브 카메라 API 연동 (비율 조정·플래시 등 기본 기능)</li>
+                <li><strong>[필수]</strong> 고해상도 사진 불러오기 및 화질 저하 없는 렌더링·저장</li>
+                <li><strong>[필수]</strong> 원본 메타데이터(EXIF·위치정보) 보존</li>
+                <li><strong>[필수]</strong> 필터 적용 전/후 비교 토글</li>
+              </ul>
+              <h3>3.4 관리자 백오피스</h3>
+              <ul>
+                <li><strong>[필수]</strong> 신규 필터(LUT 이미지 + 효과 수치 JSON) 등록·배포</li>
+                <li><strong>[필수]</strong> 구독자 수·활성 유저 통계 대시보드</li>
+                <li><strong>[필수]</strong> 유저 관리 및 공지사항 등록</li>
+              </ul>
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>성능/규격</td><td>4K 이상 고해상도 다중 필터 적용 시 메모리 누수 방지 및 렌더링 속도 최적화</td></tr>
+                  <tr><td>보안/인증</td><td>유료 필터 파일 무단 추출 방지(서명 URL·암호화), 구독 결제 우회 차단(서버사이드 영수증 검증)</td></tr>
+                  <tr><td>호환성</td><td>iOS / Android 동시 지원, 주요 기기 해상도·카메라 사양 대응</td></tr>
+                  <tr><td>확장성</td><td>관리자 필터 배포 파이프라인으로 앱 업데이트 없이 신규 필터 지속 공급</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li>Client: iOS(Swift), Android(Kotlin) 네이티브 또는 Flutter — 단, 이미지 처리는 네이티브 채널 연동 필수</li>
+                <li>Image Engine: Metal/OpenGL 자체 엔진(OPTION A) 또는 CoreImage/GPUImage 오픈소스 커스텀(OPTION B) — 본 제안은 OPTION B 권장</li>
+                <li>Backend/DB: Node.js, PostgreSQL, AWS — 구독 영수증 검증 로직 필수</li>
+                <li>스토어 정책: Apple/Google 인앱 결제 정책 및 심사 가이드라인 준수</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>유저 커스텀 레시피 저장 기능 (공고 명시 제외)</li>
+                <li>필터 콘텐츠(LUT 원본·효과 수치) 제작 — 클라이언트 제공(아이폰 카메라 설정 기준 상세 수치·레퍼런스 앱 리스트)</li>
+                <li>동영상 필터/편집 (사진 기준)</li>
+                <li>월 단위 유지보수·고도화 (미팅 시 별도 협의)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 일정 제안 -->
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 90일 기준 단계별 마일스톤 및 산출물을 제안합니다. (클라이언트 희망 마일스톤 반영: 3주 내 기획/디자인, 8주 내 엔진·결제, 12주차 통합 테스트·스토어 등록)</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1: 기획/설계</td><td>Day 1–14</td><td>요구사항 정의서, 화면설계, 필터 효과 명세, DB/API 설계</td></tr>
+                  <tr><td>Phase 2: 디자인</td><td>Day 10–21</td><td>앱 UI/UX, 관리자 웹 디자인 원본</td></tr>
+                  <tr><td>Phase 3: 이미지 엔진 + 카메라/갤러리</td><td>Day 18–49</td><td>LUT 매핑, 커스텀 셰이더, 카메라/갤러리, 고화질 렌더링</td></tr>
+                  <tr><td>Phase 4: 구독 결제 + 백엔드 + 백오피스</td><td>Day 22–56</td><td>IAP 연동, 웹훅 영수증 검증, 관리자 필터 배포·통계</td></tr>
+                  <tr><td>Phase 5: 통합 · 페이월 · 최적화</td><td>Day 50–74</td><td>페이월 게이팅, 4K 성능 최적화, 보안(DRM·우회 차단)</td></tr>
+                  <tr><td>Phase 6: QA · 스토어 심사/등록</td><td>Day 70–90</td><td>통합 테스트, 스토어 심사·등록, 인수인계 문서</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">기획 및 설계</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 1–14</p>
+                <p class="text-sm leading-7 text-slate-600">요구사항 분석, 필터 효과 수치 명세(아이폰 카메라 설정 기준), 정보구조, 화면설계, DB·API 설계</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 요구사항 정의서, 화면설계서, 필터 효과 명세, ERD/API 명세</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">디자인</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 10–21</p>
+                <p class="text-sm leading-7 text-slate-600">앱(페이월·편집·카메라·갤러리) UI/UX 및 관리자 웹 디자인. 기획과 병렬 진행</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 디자인 원본 파일(Figma), 디자인 시스템</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">이미지 엔진 + 카메라/갤러리</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 18–49</p>
+                <p class="text-sm leading-7 text-slate-600">LUT 매핑 로직, 커스텀 셰이더 파이프라인(프리즘/색수차·Bloom·그레인), 효과 강도 조절, 네이티브 카메라/갤러리, 고해상도 렌더링·저장, 메타데이터 보존</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 이미지 엔진 모듈, 카메라/갤러리 화면, 전/후 토글</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4</p>
+                <h4 class="text-base font-semibold text-slate-900">구독 결제 + 백엔드 + 백오피스</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 22–56</p>
+                <p class="text-sm leading-7 text-slate-600">iOS/Google 정기 구독 결제 연동, 애플/구글 웹훅 영수증 검증 백엔드, 구독 복원, 관리자 필터 등록·배포·통계·유저 관리</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 결제·검증 백엔드 API, 관리자 백오피스</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 5</p>
+                <h4 class="text-base font-semibold text-slate-900">통합 · 페이월 · 최적화</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 50–74</p>
+                <p class="text-sm leading-7 text-slate-600">페이월 서버 게이팅 통합, 4K 다중 필터 메모리·렌더링 최적화, 유료 필터 파일 보호 및 결제 우회 차단</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 통합 빌드, 성능·보안 점검 리포트</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 6</p>
+                <h4 class="text-base font-semibold text-slate-900">QA · 스토어 심사/등록</h4>
+                <p class="mb-1 text-xs font-semibold text-amber-600">Day 70–90</p>
+                <p class="text-sm leading-7 text-slate-600">통합 테스트, 버그 수정, App Store / Google Play 심사·등록, 산출물 인수인계</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 출시 빌드, 소스 코드 원본, 관리자 사용 매뉴얼</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 기획/디자인 완료</td><td>Day 21 (3주)</td><td>화면설계·디자인 원본 승인</td></tr>
+                  <tr><td>M2: 이미지 엔진 + 구독 결제 개발 완료</td><td>Day 56 (8주)</td><td>필터 적용·구독 검증 동작 확인</td></tr>
+                  <tr><td>M3: 통합 테스트 + 스토어 심사 등록</td><td>Day 84–90 (12주차)</td><td>통합 빌드 검수, 스토어 등록 완료</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅</td><td>Zoom / Google Meet</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 + 문서</td><td>단계 완료 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues</td><td>상시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 포트폴리오 -->
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 유사한 기능/기술 스택(모바일 앱 · 네이티브 렌더링 · 수익화 · 영수증 검증 백엔드 · 관리자 웹)을 활용한 수행 경험을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13+</p>
+              <p class="mt-1 text-xs text-slate-500">수행 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">4+</p>
+              <p class="mt-1 text-xs text-slate-500">Flutter 앱 출시</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">6</p>
+              <p class="mt-1 text-xs text-slate-500">멀티플랫폼 지원 경험</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">3</p>
+              <p class="mt-1 text-xs text-slate-500">플랫폼 동시 출시</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">B2C 앱 · 네이티브 렌더링</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">DayStarter — 게이미피케이션 알람 앱</h3>
+              <p class="mt-1 text-xs text-slate-400">모바일 앱(B2C) · 2022.06~ (지속 운영)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>센서 기반 수면 인증 + 게이미피케이션 알람 앱. Flutter 내에 Spine 2D 스켈레톤 애니메이션을 통합하고, 멀티 센서(조도·배터리·ML Kit)를 네이티브 채널로 연동했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>Flutter ↔ Kotlin 네이티브 채널 연동, GPU 기반 실시간 캐릭터 렌더링</li>
+                  <li>48개 화면, 37개 데이터 모델, AdMob 수익화, 6개 언어 스토어 출시</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>"이미지 처리는 네이티브 채널 연동 필수" 요구사항과 직접 대응 — Flutter UI와 네이티브 고성능 렌더링을 분리한 구조, 멀티 센서/네이티브 API 연동, 모바일 앱 풀사이클(기획~출시) 경험을 그대로 적용할 수 있습니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Kotlin</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Spine 2D</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">ML Kit</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AdMob</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">B2C 앱 · 수익화 · 빠른 딜리버리</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Fortune App — 사주 기반 운세 앱</h3>
+              <p class="mt-1 text-xs text-slate-400">모바일 앱(B2C) · 2024.07~2024.09 (3개월)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>Flutter 단일 코드베이스로 iOS·Android 동시 출시한 운세 앱. 기획·디자인·프론트엔드·백엔드 풀패키지를 3개월에 딜리버리했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>포인트 &amp; 데일리 체크인 리워드, 자체 광고 SDK, Google/Apple 소셜 로그인</li>
+                  <li>운세 결과 스크린샷 공유, 17개 Use Case 기반 Clean Architecture</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>iOS/Android 동시 출시, 소셜 로그인, 결과물 저장·공유, 수익화(구독/포인트) 구조가 본 프로젝트의 구독·페이월·공유 흐름과 직결됩니다. 특히 3개월 풀패키지 딜리버리 경험은 동일한 90일 일정 수행 역량의 근거입니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Firebase</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">BLoC</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Retrofit + Dio</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Node.js</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">멀티플랫폼 · 백엔드 · 관리자 웹</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Harmony Link — 멀티플랫폼 관리 플랫폼</h3>
+              <p class="mt-1 text-xs text-slate-400">B2B SaaS · 2025 (약 6개월)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>Flutter 모바일 앱 + Next.js 관리자 웹 + NestJS 백엔드를 단일 시스템으로 통합한 멀티플랫폼 관리 플랫폼. 133K+ LOC, 140+ API 엔드포인트, 6개 플랫폼을 지원했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>모바일 앱 ↔ 관리자 웹 ↔ 백엔드 통합, 실시간 푸시 알림(FCM)</li>
+                  <li>RBAC 6역할·2FA·암호화 저장소·API 무결성 검증, AWS CDK 자동화 인프라</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>인플루언서용 관리자 백오피스(필터 배포·통계·유저 관리)와 구독 상태를 단일 진실 공급원으로 관리하는 백엔드 구조에 직접 대응합니다. 보안 6단계·암호화 저장 경험은 유료 필터 파일 보호 및 결제 우회 차단 요구사항과 부합합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS CDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Firebase</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <!-- ─── Bottom Page Navigation ─── -->
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 인플루언서 맞춤형 카메라 필터 앱 및 구독 결제 시스템 개발 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <!-- ─── SPA Router ─── -->
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      updatePageNav(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
